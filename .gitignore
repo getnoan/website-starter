@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.astro/
+.netlify
+.DS_Store
+
+# Rendered social posts
+social-kit/out/
+
+# Research downloads and design working files
+research/

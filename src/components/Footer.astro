@@ -1,0 +1,19 @@
+---
+import Wordmark from './Wordmark.astro';
+import { SITE } from '../site.config.mjs';
+import { getFact, oneLine } from '../lib/noan.mjs';
+import { BUILT_ON_NOAN } from '../lib/noan-badge.mjs';
+const legalName = oneLine(await getFact(SITE.noan.facts.legalName)) ?? '[LEGAL NAME]';
+---
+<footer class="site-footer">
+  <div class="wrap footer">
+    <span class="brand"><Wordmark /></span>
+    <span>{legalName}</span>
+    <nav aria-label="Footer">
+      <a href="/privacy-policy">Privacy</a>
+      {SITE.social.map((s) => <a href={s.href} rel="noopener">{s.label}</a>)}
+      <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+    </nav>
+    <p class="built-on"><Fragment set:html={BUILT_ON_NOAN.dark} /></p>
+  </div>
+</footer>

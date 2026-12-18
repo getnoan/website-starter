@@ -1,0 +1,14 @@
+---
+import { marked } from 'marked';
+import Base from '../layouts/Base.astro';
+import { getFact, withoutSource } from '../lib/noan.mjs';
+import { SITE } from '../site.config.mjs';
+const policy = withoutSource(await getFact(SITE.noan.facts.privacy));
+const html = policy ? marked.parse(policy) : null;
+---
+<Base title="Privacy policy">
+  <section class="wrap page">
+    {!/<h1[\s>]/.test(html ?? '') && <h1 class="h2">Privacy policy</h1>}
+    {html ? <div class="prose" set:html={html} /> : <p class="lead">The privacy policy is being updated. For any question about your data, email {SITE.contactEmail}.</p>}
+  </section>
+</Base>

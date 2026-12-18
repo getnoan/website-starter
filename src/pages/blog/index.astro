@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, formatDate } from '../../lib/noan.mjs';
+import { SITE } from '../../site.config.mjs';
+const posts = await getPosts();
+---
+<Base og="blog" title="Blog" description={`Notes from ${SITE.name}.`}>
+  <section class="wrap page">
+    <h1 class="display">[BLOG HEADLINE]</h1>
+  </section>
+  <section class="wrap section">
+    {posts.length > 0 ? (
+      <div class="rows">
+        {posts.map((post) => (
+          <a class="row" href={`/blog/${post.slug}`}>
+            <span class="title">{post.title}</span>
+            <span class="desc">{post.summary}</span>
+            <span class="meta">{formatDate(post.date)}</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="lead">The first posts are on their way.</p>
+    )}
+  </section>
+</Base>
