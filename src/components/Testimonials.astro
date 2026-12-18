@@ -1,0 +1,17 @@
+---
+// People's own words, read from the testimonials fact. Never edit a quote here: change the fact.
+import { getFact, parseTestimonials } from '../lib/noan.mjs';
+import { SITE } from '../site.config.mjs';
+const { limit = 3 } = Astro.props;
+const people = parseTestimonials(await getFact(SITE.noan.facts.testimonials)).slice(0, limit);
+---
+{people.length > 0 && (
+  <section class="wrap section quotes">
+    {people.map((person) => (
+      <figure>
+        <blockquote>{person.paragraphs.map((p) => <p>{p}</p>)}</blockquote>
+        <figcaption><strong>{person.name}</strong>{person.role && <span>{person.role}</span>}</figcaption>
+      </figure>
+    ))}
+  </section>
+)}

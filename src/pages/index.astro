@@ -1,0 +1,16 @@
+---
+// A placeholder home page. It proves the wiring and nothing else: the design
+// direction the client picked replaces this layout, and its copy is written by
+// hand from the facts.
+import Base from '../layouts/Base.astro';
+import Testimonials from '../components/Testimonials.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base>
+  <section class="wrap hero">
+    <h1 class="display">[HERO HEADLINE]</h1>
+    <p class="lead">[HERO SUBLINE: ONE SENTENCE, IN THE BRAND'S OWN WORDS]</p>
+    <div class="actions"><a class="btn primary" href={SITE.cta.href}>{SITE.cta.label}</a></div>
+  </section>
+  <Testimonials />
+</Base>

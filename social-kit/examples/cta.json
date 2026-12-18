@@ -1,0 +1,1 @@
+{ "template": "cta", "format": "square", "data": { "eyebrow": "[SUBJECT]", "headline": "[WHAT TO DO NEXT]", "button": "[BUTTON LABEL]" } }

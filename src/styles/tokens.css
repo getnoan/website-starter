@@ -1,0 +1,30 @@
+/* Every color, radius and type choice on the site. A restyle is a change here, never in a page.
+   These values are a placeholder skin: the design direction the client picked replaces them. */
+
+/* A stand-in font sized to match the real one, so text does not jump when the web font arrives.
+   The numbers belong to Inter against Arial: measure them again for the brand's own font. */
+@font-face { font-family: 'Headline Fallback'; src: local('Arial'); size-adjust: 107.06%; ascent-override: 90.49%; descent-override: 22.56%; line-gap-override: 0%; }
+
+:root {
+  --ground: #f7f6f2;
+  --card: #ffffff;
+  --soft: #ecebe5;
+  --line: #e2e0d8;
+  --line-strong: #cfcdc4;
+  --ink: #111210;
+  --muted: #4c4d47;
+  --quiet: #6e6f68;
+  --accent: #1f3a8a;
+  --deep: #111210;
+  --deep-ink: #f7f6f2;
+  --ok: #1f6b45;
+  --err: #9a2c1c;
+
+  --sans: 'Inter Variable', 'Headline Fallback', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, Menlo, monospace;
+
+  --wrap: 1320px;
+  --gap: clamp(88px, 11vw, 160px);
+  --radius: 24px;
+  --radius-small: 12px;
+}

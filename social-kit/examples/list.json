@@ -1,0 +1,1 @@
+{ "template": "list", "format": "portrait", "data": { "eyebrow": "[SUBJECT]", "title": "[A TITLE]", "items": ["[FIRST POINT]", "[SECOND POINT]", "[THIRD POINT]"] } }

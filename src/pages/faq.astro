@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { getFact, parseFaq } from '../lib/noan.mjs';
+import { SITE } from '../site.config.mjs';
+const sections = parseFaq(await getFact(SITE.noan.facts.faq));
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: sections.flatMap((s) => s.items).map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+};
+---
+<Base og="faq" title="FAQ" description={`Answers to common questions about ${SITE.name}.`}>
+  <section class="wrap hero">
+    <h1 class="display">Questions, answered.</h1>
+  </section>
+  {sections.map((s) => (
+    <section class="wrap section split">
+      <div class="side"><h2 class="h3">{s.section}</h2></div>
+      <div class="main qa">
+        {s.items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+      </div>
+    </section>
+  ))}
+  {sections.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  {sections.length === 0 && <section class="wrap section"><p class="lead">The FAQ is being updated. Email your question to {SITE.contactEmail}.</p></section>}
+</Base>
