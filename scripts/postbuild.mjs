@@ -35,7 +35,7 @@ const PLACEHOLDER = /\[[A-Z][A-Z0-9 ,.:;'’£$€%\/&-]{3,}\]/g;
 const unescaped = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&');
 const left = [];
 for (const page of pages) {
-  const text = unescaped(readFileSync(page.path, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '));
+  const text = unescaped(readFileSync(page.path, 'utf8').replace(/<script\b[\s\S]*?<\/script\s*>|<style\b[\s\S]*?<\/style\s*>/gi, ' '));
   for (const match of text.matchAll(PLACEHOLDER)) left.push(`${page.route}  ${match[0]}`);
 }
 // The config also feeds the chat widget and the sharing cards, which are not pages.

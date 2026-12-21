@@ -35,6 +35,10 @@ test('a fact rendered whole leaves off the source note it ends with, and keeps a
   assert.equal(withoutSource('# Privacy policy\n\nWe keep your details.\n\n---\n\nYour rights.\n\n---\nSource: counsel, March 2026\nSources: the old policy'), '# Privacy policy\n\nWe keep your details.\n\n---\n\nYour rights.');
   assert.equal(withoutSource('Plain text.\n\nSource: the team'), 'Plain text.');
   assert.equal(withoutSource(null), '');
+  assert.equal(withoutSource('Body.\n\n---'), 'Body.\n\n---', 'a closing rule with no source after it stays');
+  const start = Date.now();
+  withoutSource(`Body.\nsource:${'source:'.repeat(40)}\n!x`);
+  assert.ok(Date.now() - start < 500, 'a long run of source lines is read in linear time');
 });
 
 test('a fact is read by its subtype from the one block that holds it, and two blocks holding it read as none', async () => {

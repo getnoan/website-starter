@@ -83,7 +83,16 @@ export function oneLine(content, max = 120) {
 
 /** A fact's text without the source note it ends with. */
 export function withoutSource(content) {
-  return (content ?? '').replace(/\n+(?:---\s*\n+)?(?:Sources?:[^\n]*\n?)+\s*$/i, '').trim();
+  const lines = (content ?? '').split('\n');
+  const dropBlank = () => { while (lines.length && !lines.at(-1).trim()) lines.pop(); };
+  dropBlank();
+  let cut = false;
+  while (lines.length && /^Sources?:/i.test(lines.at(-1).trim())) { lines.pop(); cut = true; }
+  if (cut) {
+    dropBlank();
+    if (lines.at(-1)?.trim() === '---') lines.pop();
+  }
+  return lines.join('\n').trim();
 }
 
 /** Testimonials from their fact, as [{ name, role, paragraphs }]. Each person is a
