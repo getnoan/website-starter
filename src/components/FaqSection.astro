@@ -1,6 +1,7 @@
 ---
 // Questions from one section of the FAQ fact, with the markup search engines read.
 // Put it on a landing page with `match` set to part of that section's heading.
+import { jsonLd } from '../lib/html.mjs';
 import { getFact, parseFaq } from '../lib/noan.mjs';
 import { SITE } from '../site.config.mjs';
 
@@ -22,6 +23,6 @@ const schema = {
     <div class="main qa">
       {items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
     </div>
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={jsonLd(schema)} />
   </section>
 )}

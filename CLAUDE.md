@@ -13,9 +13,11 @@ This is a brand website wired to the brand's NOAN workspace. Read `README.md` fo
 ## The wiring
 
 - `src/site.config.mjs` is the only place that names the facts the pages read (by subtype), the blog tag, the chat widget and the form kinds. Do not hard-code a subtype, a slug or a tag anywhere else.
-- `src/lib/noan.mjs` reads at build time and never writes. A fact comes from the one block that holds its subtype; with none or several the page shows its placeholder. The blog reads only published assets, from their published version. Every read fails soft: no key or a failed call means an empty result and a warning, and the site still builds.
+- `src/lib/noan.mjs` reads at build time and never writes. A fact comes from the one block that holds its subtype; with none or several the page shows its placeholder. The blog reads only published assets, from their published version. Before launch every read fails soft: no key or a failed call means an empty result and a warning, and the site still builds. Once `launched` is true the same failures stop the build.
 - `src/server/noan.mjs` writes, from the Netlify functions only. The task is written first, so the inquiry is kept even when a later write fails, then the contact, memo and link.
 - The site has no chat of its own. A chat is the Website chat agent, loaded by its widget from `chatWidget.src`.
+- Text from NOAN becomes HTML only through `src/lib/html.mjs`: `renderMarkdown` for a fact or post, `jsonLd` for structured data. Never `set:html` it raw.
+- Form text is written into NOAN under a line saying a visitor typed it, so agents reading the task or memo treat it as data.
 - Every tag a form kind names must already exist in the workspace. A missing tag is skipped without an error, so check after adding one.
 
 ## Keys and people's details

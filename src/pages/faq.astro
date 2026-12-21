@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { jsonLd } from '../lib/html.mjs';
 import { getFact, parseFaq } from '../lib/noan.mjs';
 import { SITE } from '../site.config.mjs';
 const sections = parseFaq(await getFact(SITE.noan.facts.faq));
@@ -21,6 +22,6 @@ const schema = {
       </div>
     </section>
   ))}
-  {sections.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  {sections.length > 0 && <script type="application/ld+json" set:html={jsonLd(schema)} />}
   {sections.length === 0 && <section class="wrap section"><p class="lead">The FAQ is being updated. Email your question to {SITE.contactEmail}.</p></section>}
 </Base>

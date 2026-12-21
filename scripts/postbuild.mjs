@@ -1,9 +1,10 @@
-// After every build: writes sitemap.xml and robots.txt from the built pages and
-// the launched flag, and lists any [BRACKETED PLACEHOLDER] still on a page.
+// After every build: writes sitemap.xml, robots.txt and the security headers, and
+// lists any [BRACKETED PLACEHOLDER] still on a page. A launched site with one fails.
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { securityHeaders } from '../src/lib/headers.mjs';
 import { SITE } from '../src/site.config.mjs';
 
 const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist');
@@ -27,13 +28,14 @@ writeFileSync(
   join(dist, 'robots.txt'),
   SITE.launched ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE.canonicalOrigin}/sitemap.xml\n` : 'User-agent: *\nDisallow: /\n',
 );
+writeFileSync(join(dist, '_headers'), securityHeaders(SITE));
 console.log(`postbuild: sitemap with ${urls.length} pages; robots ${SITE.launched ? 'allow' : 'disallow (not launched)'}.`);
 
 const PLACEHOLDER = /\[[A-Z][A-Z0-9 ,.:;'’£$€%\/&-]{3,}\]/g;
 const unescaped = (html) => html.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&amp;/g, '&');
 const left = [];
 for (const page of pages) {
-  const text = unescaped(readFileSync(page.path, 'utf8').replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' '));
+  const text = unescaped(readFileSync(page.path, 'utf8').replace(/<script\b[\s\S]*?<\/script\b[^>]*>|<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' '));
   for (const match of text.matchAll(PLACEHOLDER)) left.push(`${page.route}  ${match[0]}`);
 }
 // The config also feeds the chat widget and the sharing cards, which are not pages.
@@ -42,4 +44,5 @@ const unique = [...new Set(left)];
 if (unique.length) {
   console.warn(`postbuild: ${unique.length} placeholder${unique.length === 1 ? '' : 's'} still on the site${SITE.launched ? ', and the site is marked launched' : ''}:`);
   for (const line of unique) console.warn(`  ${line}`);
+  if (SITE.launched) process.exitCode = 1;
 }

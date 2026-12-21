@@ -52,7 +52,9 @@ Netlify reads these when it deploys. After changing one, trigger a new deploy.
 
 ## Going live
 
-Every page is noindexed and `robots.txt` disallows crawling until `launched` is `true` in `src/site.config.mjs`. `npm run build` lists every `[BRACKETED PLACEHOLDER]` still on a page: that list must be empty first.
+Every page is noindexed and `robots.txt` disallows crawling until `launched` is `true` in `src/site.config.mjs`. `npm run build` lists every `[BRACKETED PLACEHOLDER]` still on a page: that list must be empty first. Once `launched` is `true`, a placeholder left on a page, a missing key or a NOAN read that fails stops the build, so a rebuild never publishes a page emptied by a failed read.
+
+Every page is sent the security headers in `src/lib/headers.mjs`, written to `dist/_headers` after the build. A script, font or API from another origin (analytics, say) is blocked until its origin is added there.
 
 ## Rebuilding when NOAN changes
 

@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY, fakeNoan } from './fake-noan.mjs';
+import { SITE } from '../src/site.config.mjs';
 import { getFact, oneLine, parseFaq, parseTestimonials, withoutSource } from '../src/lib/noan.mjs';
 
 test('a FAQ fact reads the same in either of the two ways it is written', () => {
@@ -34,6 +35,10 @@ test('a fact rendered whole leaves off the source note it ends with, and keeps a
   assert.equal(withoutSource('# Privacy policy\n\nWe keep your details.\n\n---\n\nYour rights.\n\n---\nSource: counsel, March 2026\nSources: the old policy'), '# Privacy policy\n\nWe keep your details.\n\n---\n\nYour rights.');
   assert.equal(withoutSource('Plain text.\n\nSource: the team'), 'Plain text.');
   assert.equal(withoutSource(null), '');
+  assert.equal(withoutSource('Body.\n\n---'), 'Body.\n\n---', 'a closing rule with no source after it stays');
+  const start = Date.now();
+  withoutSource(`Body.\nsource:${'source:'.repeat(40)}\n!x`);
+  assert.ok(Date.now() - start < 500, 'a long run of source lines is read in linear time');
 });
 
 test('a fact is read by its subtype from the one block that holds it, and two blocks holding it read as none', async () => {
@@ -56,5 +61,18 @@ test('a fact is read by its subtype from the one block that holds it, and two bl
     assert.equal(await getFact('Organization/legal-entity'), null);
   } finally {
     await noan.close();
+  }
+});
+
+test('a launched site fails its build when a fact cannot be read, and an unlaunched one builds with the placeholder', async () => {
+  const saved = process.env.NOAN_AGENT_API_KEY;
+  delete process.env.NOAN_AGENT_API_KEY;
+  try {
+    assert.equal(await getFact('Policy/terms'), null);
+    SITE.launched = true;
+    await assert.rejects(getFact('Organization/contact-and-hours'), /NOAN_AGENT_API_KEY not set/);
+  } finally {
+    SITE.launched = false;
+    if (saved !== undefined) process.env.NOAN_AGENT_API_KEY = saved;
   }
 });

@@ -23,7 +23,7 @@ const noan = await fakeNoan({
   ignoreAssetFilters: true,
   tags: [blogTag, { id: 'tag_internal', name: 'Internal' }],
   assets: [
-    asset('a1', [blogTag], 'A First Post', 'slug: first-post\ndate: 2026-02-03\n\nPUBLISHED POST BODY\n\nA second paragraph.'),
+    asset('a1', [blogTag], 'A First Post', 'slug: first-post\ndate: 2026-02-03\n\nPUBLISHED POST BODY\n\nA second paragraph.\n\n<script>window.pwned=2</script>'),
     asset('a2', [{ id: 'tag_internal', name: 'Internal' }], 'Board memo', 'INTERNAL ASSET TEXT'),
     asset('a3', [], 'Loose draft', 'UNTAGGED ASSET TEXT'),
     asset('a4', undefined, 'No tag list', 'NO TAG LIST ASSET TEXT'),
@@ -33,7 +33,7 @@ const noan = await fakeNoan({
   // Privacy is found through its pinned block; the others through the subtype on their fact.
   blocks: [{ id: 'b_faq' }, { id: 'b_legal' }, { id: 'b_privacy', subtype: privacy }, { id: 'b_quotes' }],
   facts: [
-    fact('b_faq', faq, '## Booking\n\n### How do I book a call?\nFACT ANSWER TEXT'),
+    fact('b_faq', faq, '## Booking\n\n### How do I book a call?\nFACT ANSWER TEXT\n\n### Is this safe?\nYes </script><script>window.pwned=1</script>'),
     fact('b_legal', legalName, '# Legal name\n\nTest Legal Name LLC'),
     fact('b_privacy', null, '# Privacy policy\n\nPRIVACY FACT TEXT'),
     { ...fact('b_privacy', null, 'UNAPPROVED DRAFT TEXT'), createdAt: '2026-03-01T00:00:00Z', approvedAt: null },
@@ -74,6 +74,11 @@ test('only published assets carrying the blog tag are on the blog, as published,
   assert.ok(!text.includes('DRAFT POST TEXT'), 'a tagged draft stays off the site');
   assert.match(page('blog/edited-post/index.html'), /LIVE VERSION TEXT/);
   assert.ok(!text.includes('UNPUBLISHED EDIT TEXT'), 'an edit that is not published yet stays off the site');
+});
+
+test('text from NOAN never runs as a script on a page', () => {
+  assert.ok(!/<script>window\.pwned/.test(text), 'a script in a fact or post reaches a page as text, never as a tag');
+  assert.match(page('faq/index.html'), /Is this safe\?/);
 });
 
 test('the NOAN key is in no file a browser can fetch', () => {
