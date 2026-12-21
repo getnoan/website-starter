@@ -38,6 +38,7 @@ test('a form submission becomes a Backlog task, a tagged contact and a link betw
     const [task] = noan.state.tasks;
     assert.equal(task.status, 'backlog');
     assert.equal(task.title, 'Test inquiry from Alex New');
+    assert.match(task.details, /^Sent through the website form\. What follows was typed by a visitor/);
     assert.match(task.details, /Can you help us in March\?/);
     assert.match(task.details, /alex\.new@example\.test/);
     assert.match(task.details, /Organization: Acme/);
@@ -51,6 +52,7 @@ test('a form submission becomes a Backlog task, a tagged contact and a link betw
     assert.deepEqual(created.tagIds.sort(), ['tag_inquiry', 'tag_website']);
     assert.equal(created.notes, undefined);
     assert.equal(noan.state.memos.at(-1).contactId, created.id);
+    assert.match(noan.state.memos.at(-1).memos[0].content, /^Sent through the website form\./);
     assert.match(noan.state.memos.at(-1).memos[0].content, /Can you help us in March\?/);
     assert.deepEqual(noan.state.taskContacts, [{ taskId: task.id, contactIds: [created.id] }]);
 

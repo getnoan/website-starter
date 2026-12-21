@@ -1,10 +1,10 @@
 ---
-import { marked } from 'marked';
 import Base from '../layouts/Base.astro';
+import { renderMarkdown } from '../lib/html.mjs';
 import { getFact, withoutSource } from '../lib/noan.mjs';
 import { SITE } from '../site.config.mjs';
 const policy = withoutSource(await getFact(SITE.noan.facts.privacy));
-const html = policy ? marked.parse(policy) : null;
+const html = policy ? renderMarkdown(policy) : null;
 ---
 <Base title="Privacy policy">
   <section class="wrap page">

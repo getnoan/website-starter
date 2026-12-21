@@ -1,12 +1,18 @@
 // Build-time reads from the NOAN API. Read-only: this module never writes.
-// Any failure (no key, network, missing tag) returns empty data with a
-// console warning, so the site always builds.
+// Before launch a failed read (no key, network, two blocks holding one subtype)
+// returns empty data with a warning, so the site always builds. Once launched it
+// fails the build, so a rebuild never publishes a page emptied by a failed read.
 
 import { env } from './env.mjs';
 import { SITE } from '../site.config.mjs';
 
 const base = () => `${(env('NOAN_API_URL') || 'https://api.getnoan.com').replace(/\/$/, '')}/v1`;
 const key = () => env('NOAN_AGENT_API_KEY');
+
+function unavailable(message) {
+  if (SITE.launched) throw new Error(`noan: ${message}`);
+  console.warn(`noan: ${message}`);
+}
 
 async function get(path) {
   const res = await fetch(base() + path, { headers: { Authorization: `Bearer ${key()}` }, signal: AbortSignal.timeout(15000) });
@@ -38,25 +44,29 @@ export function getFact(subtype) {
 
 async function loadFact(subtype) {
   if (!key()) {
-    console.warn(`noan: NOAN_AGENT_API_KEY not set; the ${subtype} fact is unavailable.`);
+    unavailable(`NOAN_AGENT_API_KEY not set; the ${subtype} fact is unavailable.`);
     return null;
   }
+  let content = null;
   try {
     const { facts, blocks } = await readWorkspace();
     let ids = [...new Set(facts.filter((f) => f.subtype === subtype).map((f) => f.blockId))];
     if (!ids.length) ids = blocks.filter((b) => b.subtype === subtype).map((b) => b.id);
-    if (ids.length !== 1) {
-      console.warn(`noan: ${ids.length ? `${ids.length} blocks hold` : 'no block holds'} a ${subtype} fact; the page shows its placeholder.`);
+    if (ids.length > 1) {
+      unavailable(`${ids.length} blocks hold a ${subtype} fact; the page shows its placeholder.`);
       return null;
     }
-    const res = await get(`/facts?block_id=${encodeURIComponent(ids[0])}`);
-    const approved = (res.items ?? []).filter((fact) => fact.approvedAt);
+    if (!ids.length) {
+      console.warn(`noan: no block holds a ${subtype} fact; the page shows its placeholder.`);
+      return null;
+    }
+    const approved = (await getAll(`/facts?block_id=${encodeURIComponent(ids[0])}`)).filter((fact) => fact.approvedAt);
     const newest = approved.reduce((best, fact) => (!best || fact.createdAt > best.createdAt ? fact : best), null);
-    return newest?.content ?? null;
+    content = newest?.content ?? null;
   } catch (err) {
-    console.warn(`noan: the ${subtype} fact could not be read (${err.message}).`);
-    return null;
+    unavailable(`the ${subtype} fact could not be read (${err.message}).`);
   }
+  return content;
 }
 
 /** A fact shown as a single value, such as a legal name: its first plain line.
@@ -149,9 +159,10 @@ export function getPosts() {
 async function loadPosts() {
   const tagName = SITE.noan.blogTagName;
   if (!key()) {
-    console.warn('noan: NOAN_AGENT_API_KEY not set; the blog renders empty.');
+    unavailable('NOAN_AGENT_API_KEY not set; the blog renders empty.');
     return [];
   }
+  let found = [];
   try {
     const tags = (await get('/tags?per_page=100')).items ?? [];
     const tag = tags.find((t) => t.name?.toLowerCase() === tagName.toLowerCase());
@@ -160,7 +171,7 @@ async function loadPosts() {
       return [];
     }
     const items = await getAll(`/assets?status=published&tag_id=${encodeURIComponent(tag.id)}`);
-    return items
+    found = items
       // The tag and the publish state are checked again here, so a draft or an untagged asset never shows even if the API ignores a filter.
       .filter((a) => a.status === 'published' && a.publishedVersion && (a.tags ?? []).some((t) => t.id === tag.id))
       .map((a) => {
@@ -179,9 +190,9 @@ async function loadPosts() {
       .filter((a) => a.slug && a.content)
       .sort((x, y) => y.date.localeCompare(x.date));
   } catch (err) {
-    console.warn(`noan: blog fetch failed (${err.message}); the blog renders empty.`);
-    return [];
+    unavailable(`blog fetch failed (${err.message}); the blog renders empty.`);
   }
+  return found;
 }
 
 export function formatDate(iso) {

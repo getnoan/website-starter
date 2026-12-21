@@ -1,6 +1,6 @@
 ---
-import { marked } from 'marked';
 import Base from '../../layouts/Base.astro';
+import { jsonLd, renderMarkdown } from '../../lib/html.mjs';
 import { getPosts, formatDate } from '../../lib/noan.mjs';
 import { SITE } from '../../site.config.mjs';
 
@@ -8,7 +8,7 @@ export async function getStaticPaths() {
   return (await getPosts()).map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 const { post } = Astro.props;
-const html = marked.parse(post.content);
+const html = renderMarkdown(post.content);
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'Article',
@@ -22,6 +22,6 @@ const schema = {
     <a class="eyebrow" href="/blog">Blog · {formatDate(post.date)}</a>
     <h1 class="h2">{post.title}</h1>
     <div class="prose" set:html={html} />
-    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={jsonLd(schema)} />
   </article>
 </Base>

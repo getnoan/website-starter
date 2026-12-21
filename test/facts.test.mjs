@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY, fakeNoan } from './fake-noan.mjs';
+import { SITE } from '../src/site.config.mjs';
 import { getFact, oneLine, parseFaq, parseTestimonials, withoutSource } from '../src/lib/noan.mjs';
 
 test('a FAQ fact reads the same in either of the two ways it is written', () => {
@@ -56,5 +57,18 @@ test('a fact is read by its subtype from the one block that holds it, and two bl
     assert.equal(await getFact('Organization/legal-entity'), null);
   } finally {
     await noan.close();
+  }
+});
+
+test('a launched site fails its build when a fact cannot be read, and an unlaunched one builds with the placeholder', async () => {
+  const saved = process.env.NOAN_AGENT_API_KEY;
+  delete process.env.NOAN_AGENT_API_KEY;
+  try {
+    assert.equal(await getFact('Policy/terms'), null);
+    SITE.launched = true;
+    await assert.rejects(getFact('Organization/contact-and-hours'), /NOAN_AGENT_API_KEY not set/);
+  } finally {
+    SITE.launched = false;
+    if (saved !== undefined) process.env.NOAN_AGENT_API_KEY = saved;
   }
 });
