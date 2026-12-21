@@ -1,0 +1,78 @@
+---
+// Posts to the lead function, which writes a Backlog task and a tagged contact in NOAN.
+// The kind's extra fields come from site.config formKinds.
+import { SITE } from '../site.config.mjs';
+const { kind = 'question', button = 'Send', messageLabel = 'Message', id = 'lead' } = Astro.props;
+const fields = SITE.formKinds[kind]?.fields ?? [];
+---
+<form class="form" data-lead data-kind={kind} novalidate>
+  <div class="field"><label for={`${id}-name`}>Name</label><input id={`${id}-name`} name="name" type="text" autocomplete="name" required /></div>
+  <div class="field"><label for={`${id}-email`}>Email</label><input id={`${id}-email`} name="email" type="email" autocomplete="email" required /></div>
+  <div class="field"><label for={`${id}-phone`}>Phone (optional)</label><input id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" /></div>
+  {fields.map((field) => (
+    <div class="field">
+      <label for={`${id}-${field.name}`}>{field.label}</label>
+      {field.options ? (
+        <select id={`${id}-${field.name}`} name={field.name}>
+          <option value="">Not sure yet</option>
+          {field.options.map((option) => <option value={option}>{option}</option>)}
+        </select>
+      ) : (
+        <input id={`${id}-${field.name}`} name={field.name} type={field.type === 'url' ? 'url' : 'text'} maxlength={field.max ?? 200} />
+      )}
+    </div>
+  ))}
+  <div class="field full"><label for={`${id}-message`}>{messageLabel}</label><textarea id={`${id}-message`} name="message" required></textarea></div>
+  <input class="sr" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <div class="full"><button class="btn primary" type="submit">{button}</button></div>
+  <div class="form-msg full" role="status"></div>
+</form>
+
+<script>
+  const el = (tag: string, className: string, text = '') => { const node = document.createElement(tag); node.className = className; node.textContent = text; return node; };
+
+  // The form is swapped for this panel once the submission is saved.
+  function done(form: HTMLFormElement, { name, email }: { name: string; email: string }) {
+    const panel = el('div', 'form done');
+    panel.tabIndex = -1;
+    panel.setAttribute('role', 'status');
+    panel.append(el('p', 'eyebrow', 'Message sent'));
+    panel.append(el('h3', 'h3', `Thank you, ${name.trim().split(/\s+/)[0]}. We have it.`));
+    const reply = el('p', 'lead', 'The team will read it and reply by email to ');
+    reply.append(el('strong', '', email), '.');
+    panel.append(reply);
+    form.replaceWith(panel);
+    panel.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    panel.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll<HTMLFormElement>('form[data-lead]').forEach((form) => {
+    const msg = form.querySelector<HTMLElement>('.form-msg')!;
+    const say = (text: string, kind: string) => { msg.textContent = text; msg.className = `form-msg full ${kind}`; };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+      data.kind = form.dataset.kind ?? 'question';
+      if (!data.name?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email ?? '') || !data.message?.trim()) {
+        say('Add your name, a full email address and a message.', 'err');
+        return;
+      }
+      const button = form.querySelector('button')!;
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = 'Sending…';
+      form.setAttribute('aria-busy', 'true');
+      say('', '');
+      try {
+        const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        if (!res.ok) throw new Error(String(res.status));
+        done(form, { name: data.name, email: data.email.trim() });
+      } catch {
+        say("That didn't go through. The problem is on our side, so please try again in a minute.", 'err');
+        button.disabled = false;
+        button.textContent = label;
+        form.removeAttribute('aria-busy');
+      }
+    });
+  });
+</script>

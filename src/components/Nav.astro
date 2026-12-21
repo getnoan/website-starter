@@ -1,0 +1,34 @@
+---
+import Wordmark from './Wordmark.astro';
+import { SITE } from '../site.config.mjs';
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (l) => (here.startsWith(l.href) ? 'page' : undefined);
+---
+<header class="wrap nav">
+  <a class="brand" href="/"><Wordmark /></a>
+  <nav aria-label="Main">
+    <ul>
+      {SITE.navLinks.map((l) => <li><a href={l.href} aria-current={current(l)}>{l.label}</a></li>)}
+    </ul>
+  </nav>
+  <a class="btn primary small" href={SITE.cta.href}>{SITE.cta.label}</a>
+  <details class="menu">
+    <summary class="btn small"><span class="when-closed">Menu</span><span class="when-open">Close</span></summary>
+    <nav class="sheet" aria-label="Menu">
+      <ul>
+        <li><a href="/" aria-current={here === '/' ? 'page' : undefined}>Home</a></li>
+        {SITE.navLinks.map((l) => <li><a href={l.href} aria-current={current(l)}>{l.label}</a></li>)}
+      </ul>
+      <a class="btn primary" href={SITE.cta.href}>{SITE.cta.label}</a>
+    </nav>
+  </details>
+</header>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.nav .menu');
+  if (menu) {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+    menu.querySelectorAll('.sheet a').forEach((a) => a.addEventListener('click', () => { menu.open = false; }));
+  }
+</script>

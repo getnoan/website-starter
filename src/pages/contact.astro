@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { SITE } from '../site.config.mjs';
+---
+<Base og="contact" title="Contact" description={`Get in touch with ${SITE.name}.`}>
+  <section class="wrap page split">
+    <div class="side">
+      <h1 class="h2">Get in touch</h1>
+      <p class="lead">[ONE SENTENCE: WHO SHOULD WRITE AND WHAT HAPPENS NEXT]</p>
+      <p class="muted">Or email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.</p>
+    </div>
+    <div class="main"><LeadForm kind="inquiry" /></div>
+  </section>
+</Base>

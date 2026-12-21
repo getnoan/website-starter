@@ -1,0 +1,27 @@
+---
+// Questions from one section of the FAQ fact, with the markup search engines read.
+// Put it on a landing page with `match` set to part of that section's heading.
+import { getFact, parseFaq } from '../lib/noan.mjs';
+import { SITE } from '../site.config.mjs';
+
+const { match, title = 'Questions' } = Astro.props;
+const sections = parseFaq(await getFact(SITE.noan.facts.faq));
+const items = sections.filter((s) => s.section.toLowerCase().includes(match.toLowerCase())).flatMap((s) => s.items);
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })),
+};
+---
+{items.length > 0 && (
+  <section class="wrap section split">
+    <div class="side">
+      <h2 class="h2">{title}</h2>
+      <p class="lead">More on the <a href="/faq">FAQ page</a>.</p>
+    </div>
+    <div class="main qa">
+      {items.map((item) => <details><summary>{item.q}</summary><p>{item.a}</p></details>)}
+    </div>
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </section>
+)}
